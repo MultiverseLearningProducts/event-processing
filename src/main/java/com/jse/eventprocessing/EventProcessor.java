@@ -7,21 +7,22 @@ import java.util.stream.Stream;
 
 /**
  * Advanced event processing system using priority queues and Java Streams.
- * 
- * TODO: Implement all methods
  */
 public class EventProcessor {
     private PriorityQueue<Event> eventQueue;
     
     /**
-     * TODO: Initialize priority queue with custom comparator
-     * Comparator should order by:
+     * Initializes priority queue with custom comparator.
+     * Comparator orders by:
      * 1. Priority (HIGH > MEDIUM > LOW)
      * 2. Timestamp (earlier events first)
      */
     public EventProcessor() {
-        // TODO: Initialize PriorityQueue with custom comparator
-        // Use Comparator.comparing() and thenComparing()
+        this.eventQueue = new PriorityQueue<>(
+            Comparator.comparing((Event e) -> e.getPriority().getValue())
+                      .reversed() // Higher priority value first
+                      .thenComparing(Event::getTimestamp) // Earlier timestamp first
+        );
     }
     
     /**
@@ -30,7 +31,9 @@ public class EventProcessor {
      * @param event The event to add
      */
     public void addEvent(Event event) {
-        // TODO: Add event to queue
+        if (event != null) {
+            eventQueue.offer(event);
+        }
     }
     
     /**
@@ -39,7 +42,9 @@ public class EventProcessor {
      * @param events Collection of events to add
      */
     public void addEvents(Collection<Event> events) {
-        // TODO: Add all events to queue
+        if (events != null) {
+            events.forEach(this::addEvent);
+        }
     }
     
     /**
@@ -48,8 +53,7 @@ public class EventProcessor {
      * @return The next event, or null if queue is empty
      */
     public Event getNextEvent() {
-        // TODO: Poll and return next event
-        return null;
+        return eventQueue.poll();
     }
     
     /**
@@ -58,9 +62,13 @@ public class EventProcessor {
      * @return List of all events in priority order
      */
     public List<Event> getAllEvents() {
-        // TODO: Convert queue to list while maintaining order
-        // Hint: Create a copy of the queue and poll from it
-        return new ArrayList<>();
+        // Create a copy of the queue and poll from it to maintain order
+        PriorityQueue<Event> copy = new PriorityQueue<>(eventQueue);
+        List<Event> result = new ArrayList<>();
+        while (!copy.isEmpty()) {
+            result.add(copy.poll());
+        }
+        return result;
     }
     
     /**
@@ -70,8 +78,9 @@ public class EventProcessor {
      * @return List of events matching the type
      */
     public List<Event> filterByType(EventType type) {
-        // TODO: Convert queue to stream, filter by type, collect to list
-        return new ArrayList<>();
+        return eventQueue.stream()
+                .filter(e -> e.getType() == type)
+                .collect(Collectors.toList());
     }
     
     /**
@@ -81,8 +90,9 @@ public class EventProcessor {
      * @return List of events matching the priority
      */
     public List<Event> filterByPriority(EventPriority priority) {
-        // TODO: Convert queue to stream, filter by priority, collect to list
-        return new ArrayList<>();
+        return eventQueue.stream()
+                .filter(e -> e.getPriority() == priority)
+                .collect(Collectors.toList());
     }
     
     /**
@@ -93,8 +103,13 @@ public class EventProcessor {
      * @return List of events within the time range
      */
     public List<Event> filterByTimeRange(LocalDateTime start, LocalDateTime end) {
-        // TODO: Convert queue to stream, filter by time range, collect to list
-        return new ArrayList<>();
+        return eventQueue.stream()
+                .filter(e -> {
+                    LocalDateTime ts = e.getTimestamp();
+                    return (ts.isEqual(start) || ts.isAfter(start)) &&
+                           (ts.isEqual(end) || ts.isBefore(end));
+                })
+                .collect(Collectors.toList());
     }
     
     /**
@@ -108,9 +123,24 @@ public class EventProcessor {
      */
     public List<Event> filterEvents(EventType type, EventPriority priority, 
                                    LocalDateTime startTime, LocalDateTime endTime) {
-        // TODO: Build a stream pipeline with multiple filters
-        // Handle null values appropriately (use Optional or conditional filters)
-        return new ArrayList<>();
+        Stream<Event> stream = eventQueue.stream();
+        
+        if (type != null) {
+            stream = stream.filter(e -> e.getType() == type);
+        }
+        if (priority != null) {
+            stream = stream.filter(e -> e.getPriority() == priority);
+        }
+        if (startTime != null) {
+            stream = stream.filter(e -> e.getTimestamp().isEqual(startTime) || 
+                                       e.getTimestamp().isAfter(startTime));
+        }
+        if (endTime != null) {
+            stream = stream.filter(e -> e.getTimestamp().isEqual(endTime) || 
+                                       e.getTimestamp().isBefore(endTime));
+        }
+        
+        return stream.collect(Collectors.toList());
     }
     
     /**
@@ -119,11 +149,10 @@ public class EventProcessor {
      * @return List of amounts extracted from events
      */
     public List<Double> extractAmounts() {
-        // TODO: Convert queue to stream
-        // Map events to amounts using getAmount()
-        // Filter out null values
-        // Collect to list
-        return new ArrayList<>();
+        return eventQueue.stream()
+                .map(Event::getAmount)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toList());
     }
     
     /**
@@ -132,9 +161,8 @@ public class EventProcessor {
      * @return Map of event type to list of events
      */
     public Map<EventType, List<Event>> groupByType() {
-        // TODO: Convert queue to stream
-        // Use Collectors.groupingBy() to group by type
-        return new HashMap<>();
+        return eventQueue.stream()
+                .collect(Collectors.groupingBy(Event::getType));
     }
     
     /**
@@ -143,9 +171,8 @@ public class EventProcessor {
      * @return Map of priority to list of events
      */
     public Map<EventPriority, List<Event>> groupByPriority() {
-        // TODO: Convert queue to stream
-        // Use Collectors.groupingBy() to group by priority
-        return new HashMap<>();
+        return eventQueue.stream()
+                .collect(Collectors.groupingBy(Event::getPriority));
     }
     
     /**
@@ -154,9 +181,8 @@ public class EventProcessor {
      * @return Map of event type to count
      */
     public Map<EventType, Long> countByType() {
-        // TODO: Convert queue to stream
-        // Use Collectors.groupingBy() with Collectors.counting()
-        return new HashMap<>();
+        return eventQueue.stream()
+                .collect(Collectors.groupingBy(Event::getType, Collectors.counting()));
     }
     
     /**
@@ -165,9 +191,8 @@ public class EventProcessor {
      * @return Map with true key for high priority events, false for others
      */
     public Map<Boolean, List<Event>> partitionByHighPriority() {
-        // TODO: Convert queue to stream
-        // Use Collectors.partitioningBy() with predicate for HIGH priority
-        return new HashMap<>();
+        return eventQueue.stream()
+                .collect(Collectors.partitioningBy(e -> e.getPriority() == EventPriority.HIGH));
     }
     
     /**
@@ -176,9 +201,11 @@ public class EventProcessor {
      * @return Total amount, or 0.0 if no amounts found
      */
     public double calculateTotalAmount() {
-        // TODO: Convert queue to stream
-        // Map to amounts, filter nulls, sum using mapToDouble().sum()
-        return 0.0;
+        return eventQueue.stream()
+                .map(Event::getAmount)
+                .filter(Objects::nonNull)
+                .mapToDouble(Double::doubleValue)
+                .sum();
     }
     
     /**
@@ -187,9 +214,12 @@ public class EventProcessor {
      * @return Average amount, or 0.0 if no amounts found
      */
     public double calculateAverageAmount() {
-        // TODO: Convert queue to stream
-        // Map to amounts, filter nulls, calculate average using mapToDouble().average()
-        return 0.0;
+        OptionalDouble average = eventQueue.stream()
+                .map(Event::getAmount)
+                .filter(Objects::nonNull)
+                .mapToDouble(Double::doubleValue)
+                .average();
+        return average.isPresent() ? average.getAsDouble() : 0.0;
     }
     
     /**
@@ -199,10 +229,9 @@ public class EventProcessor {
      * @return List of top N events
      */
     public List<Event> getTopEvents(int n) {
-        // TODO: Convert queue to stream
-        // Limit to n events
-        // Collect to list
-        return new ArrayList<>();
+        return eventQueue.stream()
+                .limit(n)
+                .collect(Collectors.toList());
     }
     
     /**
@@ -212,10 +241,15 @@ public class EventProcessor {
      * @return List of batches (each batch is a list of events)
      */
     public List<List<Event>> processInBatches(int batchSize) {
-        // TODO: Convert queue to list
-        // Use Stream.iterate() or custom logic to create batches
-        // Collect batches into a list
-        return new ArrayList<>();
+        List<Event> allEvents = getAllEvents();
+        List<List<Event>> batches = new ArrayList<>();
+        
+        for (int i = 0; i < allEvents.size(); i += batchSize) {
+            int end = Math.min(i + batchSize, allEvents.size());
+            batches.add(new ArrayList<>(allEvents.subList(i, end)));
+        }
+        
+        return batches;
     }
     
     /**
@@ -224,16 +258,36 @@ public class EventProcessor {
      * @return Map containing various statistics
      */
     public Map<String, Object> getStatistics() {
-        // TODO: Calculate and return statistics:
-        // - Total event count
-        // - Count by type
-        // - Count by priority
-        // - Total amount
-        // - Average amount
-        // - Earliest timestamp
-        // - Latest timestamp
         Map<String, Object> stats = new HashMap<>();
-        // TODO: Populate stats map
+        
+        // Total event count
+        stats.put("totalCount", eventQueue.size());
+        
+        // Count by type
+        stats.put("countByType", countByType());
+        
+        // Count by priority
+        Map<EventPriority, Long> priorityCounts = eventQueue.stream()
+                .collect(Collectors.groupingBy(Event::getPriority, Collectors.counting()));
+        stats.put("countByPriority", priorityCounts);
+        
+        // Total amount
+        stats.put("totalAmount", calculateTotalAmount());
+        
+        // Average amount
+        stats.put("averageAmount", calculateAverageAmount());
+        
+        // Earliest and latest timestamps
+        Optional<LocalDateTime> earliest = eventQueue.stream()
+                .map(Event::getTimestamp)
+                .min(LocalDateTime::compareTo);
+        Optional<LocalDateTime> latest = eventQueue.stream()
+                .map(Event::getTimestamp)
+                .max(LocalDateTime::compareTo);
+        
+        stats.put("earliestTimestamp", earliest.orElse(null));
+        stats.put("latestTimestamp", latest.orElse(null));
+        
         return stats;
     }
     
@@ -241,7 +295,7 @@ public class EventProcessor {
      * Clears all events from the queue.
      */
     public void clear() {
-        // TODO: Clear the queue
+        eventQueue.clear();
     }
     
     /**
@@ -250,8 +304,7 @@ public class EventProcessor {
      * @return Number of events in queue
      */
     public int size() {
-        // TODO: Return queue size
-        return 0;
+        return eventQueue.size();
     }
     
     /**
@@ -260,8 +313,6 @@ public class EventProcessor {
      * @return true if queue is empty
      */
     public boolean isEmpty() {
-        // TODO: Return whether queue is empty
-        return true;
+        return eventQueue.isEmpty();
     }
 }
-

@@ -1,12 +1,12 @@
 package com.jse.eventprocessing;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * Represents an event in the processing system.
- * 
- * TODO: Complete the Event class implementation
  */
 public class Event {
     private EventType type;
@@ -17,80 +17,92 @@ public class Event {
     private String id;
     
     /**
-     * TODO: Implement constructor
+     * Constructs a new Event.
+     * 
+     * @param type The event type
+     * @param priority The event priority
+     * @param source The source of the event
+     * @param data Additional event data
      */
     public Event(EventType type, EventPriority priority, String source, Map<String, Object> data) {
-        // TODO: Initialize all fields
-        // Set timestamp to current time
-        // Generate unique ID (can use UUID or simple counter)
+        this.type = type;
+        this.priority = priority;
+        this.source = source;
+        this.data = data != null ? new HashMap<>(data) : new HashMap<>();
+        this.timestamp = LocalDateTime.now();
+        this.id = UUID.randomUUID().toString();
     }
     
-    // TODO: Implement getter methods
-    
     public EventType getType() {
-        // TODO: Return type
-        return null;
+        return type;
     }
     
     public EventPriority getPriority() {
-        // TODO: Return priority
-        return null;
+        return priority;
     }
     
     public LocalDateTime getTimestamp() {
-        // TODO: Return timestamp
-        return null;
+        return timestamp;
     }
     
     public String getSource() {
-        // TODO: Return source
-        return null;
+        return source;
     }
     
     public Map<String, Object> getData() {
-        // TODO: Return data (consider returning a copy for immutability)
-        return null;
+        // Return a copy for immutability
+        return new HashMap<>(data);
     }
     
     public String getId() {
-        // TODO: Return id
-        return null;
+        return id;
     }
     
     /**
      * Gets a specific data field value.
+     * 
+     * @param key The data field key
+     * @return The value, or null if not present
      */
     public Object getDataField(String key) {
-        // TODO: Return value from data map
-        return null;
+        return data.get(key);
     }
     
     /**
      * Gets amount from data if present (for payment/order events).
+     * 
+     * @return The amount as Double, or null if not present
      */
     public Double getAmount() {
-        // TODO: Extract amount from data map, return null if not present
+        Object amountObj = data.get("amount");
+        if (amountObj == null) {
+            return null;
+        }
+        if (amountObj instanceof Double) {
+            return (Double) amountObj;
+        }
+        if (amountObj instanceof Number) {
+            return ((Number) amountObj).doubleValue();
+        }
         return null;
     }
     
-    // TODO: Implement equals, hashCode, and toString methods
-    
     @Override
     public boolean equals(Object obj) {
-        // TODO: Implement equals based on id
-        return false;
+        if (this == obj) return true;
+        if (obj == null || getClass() != obj.getClass()) return false;
+        Event event = (Event) obj;
+        return id != null ? id.equals(event.id) : event.id == null;
     }
     
     @Override
     public int hashCode() {
-        // TODO: Implement hashCode based on id
-        return 0;
+        return id != null ? id.hashCode() : 0;
     }
     
     @Override
     public String toString() {
-        // TODO: Implement toString with key information
-        return "";
+        return String.format("Event{id='%s', type=%s, priority=%s, timestamp=%s, source='%s'}", 
+                id, type, priority, timestamp, source);
     }
 }
-
